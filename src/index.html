@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>CEK PINJOL!</title>
+<style>
+:root{
+  --paper:#fff6e5; --paper2:#ffedcb; --card:#fffdf7; --ink:#211712; --muted:#5d4c3f;
+  --red:#b42318; --red-dark:#8f1d13; --red-bg:#fdecea; --green:#137333; --green-dark:#0d5c28; --green-bg:#e6f4ea;
+  --amber:#9a5b00; --amber-bg:#fff3d6; --line:#e3d3b8; --yellow:#ffc400;
+  --radius:18px; --shadow:0 10px 28px rgba(74,45,10,.13);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:17px;line-height:1.5;padding-bottom:calc(132px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #1a46ef;outline-offset:2px}
+.stripe{height:14px;background:repeating-linear-gradient(-45deg,var(--ink) 0 18px,var(--yellow) 18px 36px)}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 150px}
+header.hero{padding:26px 0 18px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:13px;background:var(--ink);color:#fff;padding:7px 12px;border-radius:999px}
+.kicker svg{width:16px;height:16px}
+h1{font-size:clamp(34px,9vw,56px);line-height:1.02;letter-spacing:-.02em;margin:16px 0 10px;font-weight:900}
+h1 .hl{color:var(--red);box-decoration-break:clone}
+.lede{font-size:18px;color:var(--muted);margin:0;max-width:34em}
+.lede strong{color:var(--ink)}
+.panel{display:none;padding-bottom:8px}
+.panel.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2{font-size:28px;line-height:1.15;margin:22px 0 6px;font-weight:900;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 16px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin:14px 0}
+.search-card{background:var(--ink);color:#fff;border-color:var(--ink)}
+.search-card label{font-weight:800;display:block;margin-bottom:8px;font-size:18px}
+.search-row{display:flex;gap:10px}
+.search-row input{flex:1;min-width:0;min-height:56px;border-radius:14px;border:3px solid #fff;padding:12px 14px;font-size:18px;background:#fff;color:var(--ink)}
+.search-row input::placeholder{color:#7a6a5c}
+.btn{min-height:52px;border-radius:14px;border:2px solid var(--ink);padding:12px 20px;font-weight:900;background:var(--yellow);color:var(--ink);box-shadow:0 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.secondary{background:#fff;box-shadow:0 4px 0 var(--line);border-color:var(--line)}
+.btn.danger{background:var(--red);border-color:var(--red-dark);color:#fff;box-shadow:0 4px 0 var(--red-dark)}
+.hint{font-size:14px;color:#e8dcc8;margin:10px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{min-height:44px;border-radius:999px;border:2px solid #6b5847;background:transparent;color:#fff;padding:8px 14px;font-weight:700}
+.chip:active{background:#3a2c22}
+.verdict{border-radius:var(--radius);padding:20px;margin:16px 0;border:3px solid;position:relative;overflow:hidden}
+.verdict.safe{background:var(--green-bg);border-color:var(--green)}
+.verdict.danger{background:var(--red-bg);border-color:var(--red)}
+.verdict.warn{background:var(--amber-bg);border-color:var(--amber)}
+.stamp{display:inline-block;font-weight:900;letter-spacing:.03em;text-transform:uppercase;font-size:clamp(20px,6vw,30px);line-height:1.15;padding:10px 16px;border:4px double currentColor;border-radius:10px;transform:rotate(-2deg);background:rgba(255,255,255,.55)}
+.verdict.safe .stamp{color:var(--green-dark)}
+.verdict.danger .stamp{color:var(--red-dark)}
+.verdict.warn .stamp{color:var(--amber)}
+.stamp.pop{animation:stamp .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{0%{transform:rotate(-9deg) scale(1.9);opacity:0}60%{transform:rotate(-2deg) scale(.94);opacity:1}100%{transform:rotate(-2deg) scale(1)}}
+.verdict p{margin:14px 0 0}
+.verdict ul{margin:10px 0 0;padding-left:20px}
+.verdict li{margin:6px 0}
+.count{font-weight:800;margin:18px 0 8px}
+.results{display:grid;gap:10px}
+.result{background:var(--card);border:2px solid var(--line);border-left:8px solid var(--green);border-radius:14px;padding:14px 16px}
+.result .name{font-weight:900;font-size:19px}
+.result .pt{color:var(--muted)}
+.badge{display:inline-block;margin-top:8px;background:var(--amber-bg);border:2px solid var(--amber);color:#6d4200;font-weight:800;font-size:14px;border-radius:999px;padding:5px 11px}
+details.listbox{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);margin:18px 0;overflow:hidden}
+details.listbox summary{min-height:56px;display:flex;align-items:center;gap:10px;padding:14px 18px;font-weight:900;cursor:pointer;list-style:none}
+details.listbox summary::-webkit-details-marker{display:none}
+details.listbox summary .chev{margin-left:auto;transition:transform .2s;font-size:20px}
+details.listbox[open ] summary .chev{transform:rotate(180deg)}
+.all-list{margin:0;padding:0 18px 16px;list-style:none;counter-reset:item}
+.all-list li{padding:10px 0;border-top:1px solid var(--line);display:flex;gap:12px;align-items:baseline}
+.all-list .no{counter-increment:item;color:var(--muted);font-weight:800;font-size:14px;min-width:2em;text-align:right}
+.all-list .nm{font-weight:800}
+.all-list .pt{color:var(--muted);display:block;font-size:15px}
+.all-list .badge{margin-top:4px}
+/* Red flag */
+.meter-card{position:sticky;top:10px;z-index:5}
+.meter-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.meter-count{font-size:40px;font-weight:900;line-height:1}
+.meter-track{height:26px;border:3px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden;margin:12px 0 8px}
+.meter-fill{height:100%;width:0%;background:var(--green);border-radius:999px;transition:width .55s cubic-bezier(.2,1.2,.3,1),background .3s}
+.meter-fill.mid{background:#e8930c}
+.meter-fill.high{background:repeating-linear-gradient(-45deg,var(--red) 0 14px,var(--red-dark) 14px 28px)}
+.meter-scale{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--muted)}
+.risk-verdict{font-size:21px;font-weight:900;margin:12px 0 4px}
+.risk-verdict.safe{color:var(--green-dark)} .risk-verdict.warn{color:var(--amber)} .risk-verdict.danger{color:var(--red-dark)}
+.flag-grid{display:grid;gap:10px;margin:14px 0}
+.flag{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;min-height:44px;transition:border-color .15s,background .15s}
+.flag input{width:28px;height:28px;flex:none;margin:2px 0 0;accent-color:var(--red)}
+.flag .t{font-weight:900;font-size:18px;display:block}
+.flag .d{color:var(--muted);display:block;margin-top:2px}
+.flag.on{border-color:var(--red);background:var(--red-bg)}
+.flag .mark{margin-left:auto;flex:none;font-weight:900;color:var(--red);visibility:hidden}
+.flag.on .mark{visibility:visible}
+/* Simulator */
+.sim-grid{display:grid;gap:12px}
+.field label{font-weight:800;display:block;margin-bottom:6px}
+.field .unit{color:var(--muted);font-weight:600;font-size:14px}
+.field input{width:100%;min-height:56px;border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-size:20px;font-weight:800;background:#fff;color:var(--ink)}
+.field input:focus{border-color:var(--ink)}
+.rows{margin:0}
+.row{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line);align-items:baseline}
+.row:first-child{border-top:none}
+.row dt{color:var(--muted);font-weight:600}
+.row dd{margin:0;font-weight:900;text-align:right;font-size:19px;white-space:nowrap}
+.row.total dd{font-size:26px}
+.row.bad dd{color:var(--red-dark)}
+.bar-wrap{margin:16px 0 4px}
+.bar-label{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-bottom:6px;gap:10px}
+.bar-track{height:30px;border:3px solid var(--ink);border-radius:10px;background:#fff;position:relative;overflow:hidden}
+.bar-fill{height:100%;width:0%;background:var(--green);transition:width .5s ease,background .3s}
+.bar-fill.over{background:repeating-linear-gradient(-45deg,var(--red) 0 14px,var(--red-dark) 14px 28px)}
+.bar-note{font-size:14px;color:var(--muted);margin-top:6px}
+.alert{border-radius:14px;padding:16px;margin:14px 0;border:3px solid;font-weight:700}
+.alert.bad{background:var(--red-bg);border-color:var(--red);color:var(--red-dark)}
+.alert.good{background:var(--green-bg);border-color:var(--green);color:var(--green-dark)}
+.alert .big{font-size:21px;font-weight:900;display:block;text-transform:uppercase;letter-spacing:.02em}
+/* Lapor */
+.report-grid{display:grid;gap:12px;margin:14px 0}
+.report-card{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);min-height:44px}
+.report-card .t{font-weight:900;font-size:20px;display:flex;justify-content:space-between;gap:10px}
+.report-card .d{color:var(--muted);margin-top:4px}
+.report-card .go{color:var(--red);font-weight:900}
+.steps{margin:0;padding:0;list-style:none;counter-reset:step;display:grid;gap:12px}
+.steps li{display:flex;gap:14px;align-items:flex-start}
+.steps .n{counter-increment:step;flex:none;width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
+.steps .n::before{content:counter(step)}
+.steps strong{display:block}
+.steps span{color:var(--muted)}
+.history{list-style:none;margin:0;padding:0}
+.history li{padding:12px 0;border-top:1px solid var(--line);display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.history li:first-child{border-top:none}
+.history .q{font-weight:900}
+.history .r{font-weight:800;font-size:14px;border-radius:999px;padding:3px 10px;border:2px solid}
+.history .r.safe{color:var(--green-dark);border-color:var(--green);background:var(--green-bg)}
+.history .r.danger{color:var(--red-dark);border-color:var(--red);background:var(--red-bg)}
+.history .r.warn{color:var(--amber);border-color:var(--amber);background:var(--amber-bg)}
+.history .when{color:var(--muted);font-size:14px;margin-left:auto}
+.empty{color:var(--muted);margin:0}
+footer{border-top:3px solid var(--ink);margin-top:28px;padding:18px 0 6px;color:var(--muted);font-size:15px}
+footer strong{color:var(--ink)}
+footer a{color:var(--red-dark);font-weight:800}
+/* Bottom nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+nav.tabs .inner{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav.tabs button{background:none;border:none;color:#cbb99f;min-height:64px;padding:8px 2px 6px;font-weight:800;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-top:4px solid transparent}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button[aria-selected="true"]{color:#fff;border-top-color:var(--yellow)}
+@media(min-width:900px){
+  nav.tabs{position:sticky;top:0;bottom:auto;padding-bottom:0;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+  nav.tabs button{border-top:none;border-bottom:4px solid transparent}
+  nav.tabs button[aria-selected="true"]{border-bottom-color:var(--yellow)}
+  body{padding-bottom:40px}
+  .wrap{padding-bottom:40px}
+}
+@media(min-width:640px){
+  .flag-grid{grid-template-columns:1fr 1fr}
+  .sim-grid{grid-template-columns:1fr 1fr}
+  .report-grid{grid-template-columns:1fr 1fr}
+  .results{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div class="stripe" aria-hidden="true"></div>
+<nav class="tabs" aria-label="Menu utama">
+  <div class="inner" role="tablist">
+    <button type="button" role="tab" aria-selected="true" data-panel="panel-cek">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8" stroke-linecap="round"/></svg>
+      Cek Nama</button>
+    <button type="button" role="tab" aria-selected="false" data-panel="panel-flag">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 21V4" stroke-linecap="round"/><path d="M5 4h13l-3 4 3 4H5" stroke-linejoin="round"/></svg>
+      Red Flag</button>
+    <button type="button" role="tab" aria-selected="false" data-panel="panel-sim">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7h7M8.5 12h.5M12 12h.5M15.5 12h.5M8.5 15.5h.5M12 15.5h.5M15.5 15.5h.5" stroke-linecap="round"/></svg>
+      Simulator</button>
+    <button type="button" role="tab" aria-selected="false" data-panel="panel-lapor">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 5h16v11H9l-5 4Z" stroke-linejoin="round"/><path d="M8 9h8M8 12.5h5" stroke-linecap="round"/></svg>
+      Lapor</button>
+  </div>
+</nav>
+<div class="wrap">
+  <header class="hero">
+    <span class="kicker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 3 22 20H2Z" stroke-linejoin="round"/><path d="M12 10v4M12 17.5v.5" stroke-linecap="round"/></svg> Cek dulu, pinjam kemudian</span>
+    <h1>Pinjol ini <span class="hl">berizin</span>, atau jebakan?</h1>
+    <p class="lede">Periksa nama layanan dan perusahaan (PT)-nya di daftar <strong>94 penyelenggara LPBBTI berizin OJK</strong>, kenali tanda bahayanya, dan hitung batas biaya yang sah — sebelum kamu menekan tombol pinjam.</p>
+  </header>
+
+  <!-- ============ CEK NAMA ============ -->
+  <section class="panel active" id="panel-cek" role="tabpanel" aria-label="Cek Nama">
+    <div class="card search-card">
+      <label for="q">Nama layanan atau nama PT yang menawarkan pinjaman</label>
+      <div class="search-row">
+        <input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+               placeholder="Contoh: AdaKami" aria-describedby="q-hint">
+        <button class="btn" id="btn-cek" type="button">Cek</button>
+      </div>
+      <p class="hint" id="q-hint">Ketik persis seperti yang tertulis di aplikasi atau pesan penawaran. Besar-kecil huruf dan tanda baca tidak masalah.</p>
+      <div class="chips" aria-label="Contoh pencarian">
+        <button class="chip" type="button" data-example="AdaKami">Coba: AdaKami</button>
+        <button class="chip" type="button" data-example="Kredit Pintar">Coba: Kredit Pintar</button>
+        <button class="chip" type="button" data-example="Dana Kilat Cair">Coba: Dana Kilat Cair</button>
+      </div>
+    </div>
+
+    <div id="verdict" aria-live="polite"></div>
+    <div id="results"></div>
+
+    <details class="listbox" id="all-box">
+      <summary><span>Lihat semua 94 penyelenggara berizin</span><span class="chev" aria-hidden="true">▾</span></summary>
+      <ol class="all-list" id="all-list"></ol>
+    </details>
+  </section>
+
+  <!-- ============ RED FLAG ============ -->
+  <section class="panel" id="panel-flag" role="tabpanel" aria-label="Red Flag">
+    <h2>Tanda bahaya penawaran pinjaman</h2>
+    <p class="sub">Centang semua yang kamu alami dari penawaran itu. Satu saja sudah alasan untuk berhenti dan memeriksa ulang.</p>
+
+    <div class="card meter-card">
+      <div class="meter-top">
+        <div>
+          <div class="meter-count"><span id="flag-count">0</span><span style="color:var(--muted);font-size:22px"> / 10 tanda</span></div>
+        </div>
+        <button class="btn secondary" id="flag-reset" type="button">Ulangi</button>
+      </div>
+      <div class="meter-track" role="meter" id="meter" aria-label="Meter risiko" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+        <div class="meter-fill" id="meter-fill"></div>
+      </div>
+      <div class="meter-scale"><span>Aman</span><span>Waspada</span><span>Bahaya</span></div>
+      <p class="risk-verdict safe" id="risk-verdict">Tidak ada tanda bahaya dari daftar ini</p>
+      <p class="empty" id="risk-note">Tetap cocokkan nama layanan dan PT-nya di tab Cek Nama sebelum meminjam.</p>
+    </div>
+
+    <div class="flag-grid" id="flag-grid"></div>
+  </section>
+
+  <!-- ============ SIMULATOR ============ -->
+  <section class="panel" id="panel-sim" role="tabpanel" aria-label="Simulator Jebakan">
+    <h2>Simulator jebakan bunga</h2>
+    <p class="sub">Menurut SEOJK 19/SEOJK.06/2025, bunga + biaya pinjaman konsumtif dibatasi maksimal <strong>0,3% per hari</strong> (tenor sampai 180 hari) atau <strong>0,2% per hari</strong> (tenor di atas 180 hari). Total bunga, biaya, dan denda tidak boleh melebihi <strong>100% dari pokok</strong>.</p>
+
+    <div class="card">
+      <div class="sim-grid">
+        <div class="field">
+          <label for="in-pokok">Pokok pinjaman <span class="unit">(Rp)</span></label>
+          <input id="in-pokok" type="text" inputmode="numeric" value="1.000.000" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="in-tenor">Tenor <span class="unit">(hari)</span></label>
+          <input id="in-tenor" type="text" inputmode="numeric" value="30" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="in-rate">Bunga + biaya yang ditawarkan <span class="unit">(% per hari)</span></label>
+          <input id="in-rate" type="text" inputmode="decimal" value="0,3" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="in-late">Hari telat <span class="unit">(hari, bila ada)</span></label>
+          <input id="in-late" type="text" inputmode="numeric" value="0" autocomplete="off">
+        </div>
+      </div>
+    </div>
+
+    <div id="sim-alert" aria-live="polite"></div>
+
+    <div class="card">
+      <dl class="rows">
+        <div class="row"><dt>Batas sah per hari</dt><dd id="out-cap">–</dd></div>
+        <div class="row"><dt>Bunga + biaya maksimum</dt><dd id="out-interest">–</dd></div>
+        <div class="row"><dt>Denda telat maksimum</dt><dd id="out-late">–</dd></div>
+        <div class="row"><dt>Bunga + biaya + denda (setelah plafon 100%)</dt><dd id="out-combined">–</dd></div>
+        <div class="row total"><dt>Total tagihan maksimum yang sah</dt><dd id="out-total">–</dd></div>
+        <div class="row" id="row-offered"><dt>Total tagihan menurut tarif tawaran</dt><dd id="out-offered">–</dd></div>
+      </dl>
+
+      <div class="bar-wrap">
+        <div class="bar-label"><span>Biaya sah terhadap plafon 100% pokok</span><span id="bar-pct">0%</span></div>
+        <div class="bar-track" role="img" id="bar-track" aria-label="Bar plafon 100 persen">
+          <div class="bar-fill" id="bar-fill"></div>
+        </div>
+        <p class="bar-note" id="bar-note"></p>
+      </div>
+    </div>
+    <p class="sub">Perhitungan memakai batas maksimum aturan, bukan janji tarif dari penyelenggara. Penyelenggara berizin bisa — dan seharusnya — menawarkan di bawah batas ini.</p>
+  </section>
+
+  <!-- ============ LAPOR ============ -->
+  <section class="panel" id="panel-lapor" role="tabpanel" aria-label="Lapor dan Riwayat">
+    <h2>Lapor &amp; minta bantuan</h2>
+    <p class="sub">Kalau namanya tidak ada di daftar, atau kamu sudah terlanjur meminjam dan diteror, hubungi kanal resmi ini.</p>
+
+    <div class="report-grid">
+      <a class="report-card" href="tel:157">
+        <span class="t">Kontak OJK 157 <span class="go">Telepon →</span></span>
+        <span class="d">Layanan konsumen OJK. Tanyakan status izin penyelenggara dan cara melapor.</span>
+      </a>
+      <a class="report-card" href="https://wa.me/6281157157157" target="_blank" rel="noopener">
+        <span class="t">WhatsApp OJK <span class="go">Chat →</span></span>
+        <span class="d">081 157 157 157 — kanal resmi Kontak OJK di WhatsApp.</span>
+      </a>
+      <a class="report-card" href="https://find.ojk.go.id" target="_blank" rel="noopener">
+        <span class="t">FIND OJK <span class="go">Buka →</span></span>
+        <span class="d">find.ojk.go.id, menu Lembaga — direktori resmi lembaga jasa keuangan berizin.</span>
+      </a>
+      <a class="report-card" href="mailto:konsumen@ojk.go.id">
+        <span class="t">Email OJK <span class="go">Tulis →</span></span>
+        <span class="d">konsumen@ojk.go.id — lampirkan tangkapan layar penawaran dan nama PT-nya.</span>
+      </a>
+    </div>
+
+    <h2>Sudah terlanjur terjerat?</h2>
+    <div class="card">
+      <ol class="steps">
+        <li><span class="n"></span><div><strong>Simpan semua bukti</strong><span>Tangkapan layar penawaran, perjanjian, rincian tagihan, dan pesan ancaman. Jangan hapus aplikasinya dulu sebelum bukti tersimpan.</span></div></li>
+        <li><span class="n"></span><div><strong>Jangan gali lubang baru</strong><span>Meminjam dari aplikasi lain untuk menutup pinjaman lama hanya memperbesar utang. Itu pola yang membuat orang terjebak.</span></div></li>
+        <li><span class="n"></span><div><strong>Lapor ke OJK / Satgas PASTI</strong><span>Hubungi Kontak OJK 157 atau WhatsApp 081 157 157 157. Pinjaman dari penyelenggara tidak berizin bisa dilaporkan untuk ditindak Satgas PASTI.</span></div></li>
+        <li><span class="n"></span><div><strong>Beri tahu keluarga lebih dulu</strong><span>Kalau ada ancaman menyebar data, ceritakan ke keluarga dan kontak terdekat sebelum penagih melakukannya. Ancaman kehilangan daya tekan begitu orang terdekat sudah tahu dari kamu.</span></div></li>
+        <li><span class="n"></span><div><strong>Bayar hanya yang sah</strong><span>Untuk penyelenggara berizin, total bunga + biaya + denda tidak boleh melebihi 100% pokok. Minta rincian tertulis bila tagihan melewatinya.</span></div></li>
+      </ol>
+    </div>
+
+    <h2>Riwayat pengecekanmu</h2>
+    <p class="sub">Tersimpan di perangkat ini saja, tidak dikirim ke mana pun.</p>
+    <div class="card">
+      <ul class="history" id="history"></ul>
+      <p class="empty" id="history-empty">Belum ada pengecekan. Hasil cek nama yang kamu lakukan akan muncul di sini.</p>
+      <p style="margin:16px 0 0"><button class="btn secondary" id="history-clear" type="button">Hapus riwayat</button></p>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>Tentang data di halaman ini.</strong> Daftar nama adalah potret direktori LPBBTI (layanan pendanaan bersama berbasis teknologi informasi) OJK per <strong>14 Agustus 2026</strong> — 94 penyelenggara berizin, diterbitkan 13 November 2026. Batas biaya mengikuti <strong>SEOJK 19/SEOJK.06/2025</strong>. Halaman ini <strong>bukan situs resmi OJK</strong> dan daftar bisa berubah sewaktu-waktu; verifikasi akhir selalu ke <a href="https://find.ojk.go.id" target="_blank" rel="noopener">FIND OJK</a> (menu Lembaga) atau Kontak OJK <strong>157</strong> / WhatsApp <strong>081 157 157 157</strong>. Pinjaman bank digital dan paylater multifinance punya izin terpisah dan tidak ada di daftar 94 ini.</p>
+  </footer>
+</div>
+
+
+
+<script>
+"use strict";
+/* ===== Data: 94 penyelenggara LPBBTI berizin OJK (snapshot 14 Agu 2026) ===== */
+var PROVIDERS = [
+["AdaKami","PT Pembiayaan Digital Indonesia"],["AdaModal","PT Solid Fintek Indonesia"],
+["AdaPundi","PT Info Tekno Siaga"],["Akseleran","PT Akseleran Keuangan Inklusif Indonesia"],
+["Aktivaku","PT Aktivaku Investama Teknologi"],["Alami","PT Alami Fintek Sharia"],
+["Amartha","PT Amartha Mikro Fintek"],["Ammana","PT Ammana Fintek Syariah"],
+["Asetku","PT Pintar Inovasi Digital"],["Avantee","PT Grha Dana Bersama"],
+["AwanTunai","PT Simplefi Teknologi Indonesia"],["BantuFazz","PT Dan Kini Indonesia"],
+["BantuSaku","PT Smartec Teknologi Indonesia"],["BATUMBU","PT Berdayakan Usaha Indonesia"],
+["Boost","PT Creative Mobile Adventure"],["Cairin","PT Idana Solusi Sejahtera"],
+["Cashcepat","PT Artha Permata Makmur"],["cicil","PT Cicil Solusi Mitra Teknologi"],
+["Crowdo","PT Mediator Komunitas Indonesia"],["DanaBagus","PT Dana Bagus Indonesia"],
+["danabijak","PT Digital Micro Indonesia"],["Danacita","PT Inclusive Finance Group"],
+["Danai.id","PT Adiwisista Finansial Teknologi"],["Danain","PT Mulia Inovasi Digital"],
+["DanaKredi","PT Pindar Berbagi Bersama"],["Danaku","PT Trust Teknologi Finansial"],
+["Danamas","PT Pasar Dana Pinjaman"],["Danamerdeka","PT Intekno Raya"],
+["DANA SYARIAH","PT Dana Syariah Indonesia"],["Dompet Kilat","PT Indo Fin Tek"],
+["Duha SYARIAH","PT Duha Madani Syariah"],["DUMI","PT Fidac Inovasi Teknologi"],
+["Easycash","PT Indonesia Fintopia Technology"],["EDUFUND","PT Fintech Bina Bangsa"],
+["Esta Kapital","PT Esta Kapital Fintek"],["ETHIS","PT Ethis Fintek Indonesia"],
+["Findaya","PT Mapan Global Reksa"],["Finmas","PT Oriente Mas Sejahtera"],
+["Finplus","PT Rezeki Bersama Teknologi"],["FINTAG","PT Fintegra Homido Indonesia"],
+["GandengTangan","PT Kreasi Anak Indonesia"],["Gradana","PT Gradana Teknologi Indonesia"],
+["iGrow","PT LinkAja Modalin Nusantara"],["Indodana","PT Artha Dana Teknologi"],
+["Indofund.id","PT Bursa Akselerasi Indonesia"],["Indosaku","PT Indosaku Digital Teknologi"],
+["Invoila","PT Sol Mitra Fintec"],["Ivoji","PT Finansia Aira Teknologi"],
+["JULO","PT JULO Teknologi Finansial"],["KawanCicil","PT Kawan Cicil Teknologi Utama"],
+["KlikA2C","PT Aman Cermat Cepat"],["KlikCair","PT Klikcair Magga Jaya"],
+["KLIK KAMI","PT Harapan Fintech Indonesia"],["klikUMKM","PT Pinjaman Kemakmuran Rakyat"],
+["KoinP2P","PT Lunaria Annua Teknologi"],["Komunal","PT Komunal Finansial Indonesia"],
+["KrediFazz","PT KrediFazz Digital Indonesia"],["Kredinesia","PT Kreditku Teknologi Indonesia"],
+["KrediOne","PT Inovasi Terdepan Nusantara"],["KreditOK","PT Doeku Peduli Indonesia"],
+["KREDITO","PT Fintek Digital Indonesia"],["Kredit Pintar","PT Kredit Pintar Indonesia"],
+["KreditPro","PT Tri Digi Fin"],["KTA Kilat","PT Pendanaan Teknologi Nusa"],
+["LAHAN SIKAM","PT Lampung Berkah Finansial Teknologi"],["Lentera Dana Nusantara","PT Lentera Dana Nusantara"],
+["Mekar","PT Mekar Investama Teknologi"],["Modalku","PT Mitrausaha Indonesia Grup"],
+["Modal Nasional","PT Solusi Teknologi Finansial"],["ModalRakyat","PT Modal Rakyat Indonesia"],
+["OVO Finansial","PT Indonusa Bara Sejahtera"],["PAPITUPI SYARIAH","PT Piranti Alphabet Perkasa"],
+["Pijar","PT IKI Karunia Indonesia"],["PinjamanGo","PT Dana Pinjaman Inklusif"],
+["PinjamDuit","PT Stanford Teknologi Indonesia"],["Pinjam Gampang","PT Kredit Plus Teknologi"],
+["Pinjamin","PT Progo Puncak Group"],["PinjamModal","PT Finansial Integrasi Teknologi"],
+["Pinjamyuk","PT Kuaikuai Tech Indonesia"],["Pintek","PT Pinduit Teknologi Indonesia"],
+["Pohondana","PT Pohon Dana Indonesia"],["qazwa.id","PT Qazwa Mitra Hasanah"],
+["Restock.ID","PT Cerita Teknologi Indonesia"],["RpDana","PT Lumbung Dana Indonesia"],
+["RupiahCepat","PT Kredit Utama Fintech Indonesia"],["SamaKita","PT Sejahtera Sama Kita"],
+["SAMIR","PT Sahabat Mikro Fintek"],["Sanders One Stop Solution","PT Satustop Finansial Solusi"],
+["Singa","PT Abadi Sejahtera Finansindo"],["SOLUSIKU","PT Anugerah Digital Indonesia"],
+["Tokomodal","PT Toko Modal Mitra Usaha"],["Uangme","PT Uangme Fintek Indonesia"],
+["UATAS","PT Plus Ultra Abadi"],["UKU","PT Teknologi Merlin Sejahtera"]
+];
+var RESTRICTED = "PT Dana Syariah Indonesia";
+var BADGE = '<span class="badge">Kegiatan usaha dibatasi OJK sejak 15 Okt 2025 — konfirmasi ke 157</span>';
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function norm(s){return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");}
+function normNoPT(s){return norm(String(s||"").replace(/^\s*pt\.?\s+/i,""));}
+
+/* ===== Tabs ===== */
+var tabBtns = document.querySelectorAll("nav.tabs button");
+tabBtns.forEach(function(btn){
+  btn.addEventListener("click",function(){
+    tabBtns.forEach(function(b){b.setAttribute("aria-selected", b===btn ? "true":"false");});
+    document.querySelectorAll(".panel").forEach(function(p){p.classList.toggle("active", p.id===btn.dataset.panel);});
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+});
+
+/* ===== Full list ===== */
+$("all-list").innerHTML = PROVIDERS.map(function(p,i){
+  return '<li><span class="no">'+(i+1)+'</span><div><span class="nm">'+esc(p[0])+'</span>'+
+    '<span class="pt">'+esc(p[1])+'</span>'+(p[1]===RESTRICTED?BADGE:"")+'</div></li>';
+}).join("");
+
+/* ===== Search ===== */
+function search(raw){
+  var q = norm(raw), qNoPT = normNoPT(raw);
+  if(!q) return {state:"empty",matches:[]};
+  var scored = [];
+  PROVIDERS.forEach(function(p){
+    var svc = norm(p[0]), pt = norm(p[1]), ptShort = normNoPT(p[1]);
+    var score = -1;
+    if(q===svc || q===pt || qNoPT===ptShort) score = 100;              // persis
+    else if(svc.indexOf(q)===0 || ptShort.indexOf(qNoPT)===0) score = 60; // awalan
+    else if(svc.indexOf(q)>-1 || pt.indexOf(q)>-1) score = 40;            // mengandung
+    else if(q.indexOf(svc)>-1 && svc.length>=4) score = 30;               // query memuat nama
+    if(score>=0) scored.push({p:p,score:score});
+  });
+  scored.sort(function(a,b){return b.score-a.score || a.p[0].localeCompare(b.p[0]);});
+  var exact = scored.some(function(s){return s.score===100;});
+  return {state: scored.length===0 ? "none" : (exact ? "exact" : "similar"),
+          matches: scored.map(function(s){return s.p;})};
+}
+
+function renderSearch(raw, animate){
+  var res = search(raw), v = $("verdict"), r = $("results");
+  if(res.state==="empty"){ v.innerHTML=""; r.innerHTML=""; return res; }
+  var stampCls = "stamp" + (animate ? " pop" : "");
+  if(res.state==="exact"){
+    v.innerHTML = '<div class="verdict safe"><span class="'+stampCls+'">✓ Ada di daftar berizin</span>'+
+      '<p>Nama ini cocok dengan penyelenggara LPBBTI berizin OJK di bawah. <strong>Tapi jangan berhenti di sini:</strong> aplikasi palsu sering meniru nama dan logo yang asli.</p>'+
+      '<ul><li>Cocokkan <strong>nama PT</strong>-nya, bukan cuma nama layanan.</li>'+
+      '<li>Cocokkan <strong>alamat situs resmi</strong> dan unduh hanya dari toko aplikasi resmi.</li>'+
+      '<li>Bila PT atau alamatnya berbeda, anggap itu peniru dan jangan lanjut.</li></ul></div>';
+  } else if(res.state==="similar"){
+    v.innerHTML = '<div class="verdict warn"><span class="'+stampCls+'">? Ada yang mirip — belum pasti</span>'+
+      '<p>Tidak ada nama yang cocok persis, tapi ada '+res.matches.length+' nama berizin yang mirip. Periksa apakah salah satunya <strong>sama persis</strong> dengan yang menawarimu — termasuk nama PT-nya. Nama yang “hampir sama” adalah trik peniru yang paling umum.</p></div>';
+  } else {
+    v.innerHTML = '<div class="verdict danger"><span class="'+stampCls+'">✕ Tidak ada di daftar 94 berizin</span>'+
+      '<p>“'+esc(raw.trim())+'” tidak ditemukan di daftar 94 penyelenggara LPBBTI berizin OJK per 14 Agustus 2026. <strong>Jangan meminjam dulu.</strong></p>'+
+      '<ul><li>Pinjaman <strong>bank digital</strong> dan <strong>paylater multifinance</strong> punya izin terpisah dan memang tidak ada di daftar ini — bila penawarnya bank/multifinance, periksa izinnya lewat kanal di bawah.</li>'+
+      '<li>Verifikasi di <strong>find.ojk.go.id</strong> (menu Lembaga) atau tanya <strong>Kontak OJK 157</strong> / WhatsApp <strong>081 157 157 157</strong>.</li>'+
+      '<li>Periksa juga tanda bahayanya di tab <strong>Red Flag</strong>.</li></ul></div>';
+  }
+  if(res.matches.length){
+    r.innerHTML = '<p class="count">'+res.matches.length+' hasil cocok</p><div class="results">'+
+      res.matches.map(function(p){
+        return '<div class="result"><div class="name">'+esc(p[0])+'</div><div class="pt">— '+esc(p[1])+'</div>'+
+          (p[1]===RESTRICTED?BADGE:"")+'</div>';
+      }).join("")+'</div>';
+  } else r.innerHTML = "";
+  return res;
+}
+
+/* ===== History (localStorage) ===== */
+var HKEY = "cek-pinjol-riwayat-v1";
+function loadHistory(){
+  try{ var h = JSON.parse(localStorage.getItem(HKEY)||"[]"); return Array.isArray(h)?h:[]; }
+  catch(e){ return []; }
+}
+function saveHistory(h){ try{ localStorage.setItem(HKEY, JSON.stringify(h.slice(0,30))); }catch(e){} }
+var RESULT_LABEL = {exact:["Ada di daftar berizin","safe"],similar:["Mirip — belum pasti","warn"],none:["Tidak ada di daftar 94","danger"]};
+function renderHistory(){
+  var h = loadHistory(), ul = $("history");
+  $("history-empty").style.display = h.length ? "none" : "";
+  $("history-clear").style.display = h.length ? "" : "none";
+  ul.innerHTML = h.map(function(item){
+    var lab = RESULT_LABEL[item.result] || RESULT_LABEL.none;
+    var when = new Date(item.at);
+    var whenTxt = isNaN(when) ? "" : when.toLocaleString("id-ID",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+    return '<li><span class="q">'+esc(item.query)+'</span><span class="r '+lab[1]+'">'+lab[0]+'</span><span class="when">'+esc(whenTxt)+'</span></li>';
+  }).join("");
+}
+function recordCheck(raw, res){
+  if(res.state==="empty") return;
+  var h = loadHistory();
+  h.unshift({query:raw.trim(), result:res.state, at:Date.now()});
+  saveHistory(h); renderHistory();
+}
+$("history-clear").addEventListener("click",function(){ saveHistory([]); renderHistory(); });
+
+var qInput = $("q");
+qInput.addEventListener("input",function(){ renderSearch(qInput.value,false); });
+function doCheck(){
+  var res = renderSearch(qInput.value,true);
+  recordCheck(qInput.value,res);
+  if(res.state!=="empty") $("verdict").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+$("btn-cek").addEventListener("click",doCheck);
+qInput.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); doCheck(); }});
+document.querySelectorAll("[data-example]").forEach(function(chip){
+  chip.addEventListener("click",function(){ qInput.value = chip.dataset.example; doCheck(); });
+});
+renderHistory();
+
+/* ===== Red flag ===== */
+var FLAGS = [
+["Ditawari lewat WhatsApp / SMS pribadi","Penyelenggara berizin tidak menawarkan pinjaman lewat nomor pribadi yang tidak jelas."],
+["Minta akses kontak dan galeri foto","Akses ini dipakai untuk mengancam dan mempermalukanmu ke semua kontak saat telat bayar."],
+["Dana cair tanpa verifikasi apa pun","Tanpa cek identitas dan kemampuan bayar, itu bukan kemudahan — itu perangkap."],
+["Bunga dan biaya tidak jelas di awal","Tarif, biaya layanan, dan total yang harus dibayar wajib transparan sebelum kamu setuju."],
+["Tenor sangat pendek dan menekan","Jatuh tempo hitungan hari dengan ancaman adalah pola jebakan, bukan pinjaman wajar."],
+["Minta biaya di muka sebelum dana cair","Biaya “admin” atau “pencairan” yang diminta duluan hampir selalu penipuan."],
+["Tidak ada nama PT dan alamat yang jelas","Penyelenggara berizin mencantumkan badan hukum dan alamat kantornya secara terbuka."],
+["Mengancam menyebar data pribadi","Ancaman menyebar foto atau data adalah tanda paling jelas pinjaman ilegal."],
+["Minta kode OTP, kata sandi, atau PIN","Tidak ada penyelenggara sah yang membutuhkan OTP atau PIN milikmu. Jangan pernah berikan."],
+["Tidak ada di toko aplikasi resmi","Aplikasi hanya dibagikan lewat tautan APK dari chat — di luar Play Store / App Store."]
+];
+$("flag-grid").innerHTML = FLAGS.map(function(f,i){
+  return '<label class="flag"><input type="checkbox" data-flag="'+i+'" aria-label="'+esc(f[0])+'"><span><span class="t">'+esc(f[0])+'</span><span class="d">'+esc(f[1])+'</span></span><span class="mark" aria-hidden="true">!</span></label>';
+}).join("");
+
+function updateFlags(){
+  var boxes = document.querySelectorAll("[data-flag]"), n = 0;
+  boxes.forEach(function(b){ b.closest(".flag").classList.toggle("on",b.checked); if(b.checked)n++; });
+  $("flag-count").textContent = n;
+  var fill = $("meter-fill");
+  fill.style.width = (n/FLAGS.length*100)+"%";
+  fill.className = "meter-fill" + (n>=3 ? " high" : n>=1 ? " mid" : "");
+  $("meter").setAttribute("aria-valuenow",n);
+  var v = $("risk-verdict"), note = $("risk-note");
+  if(n===0){ v.textContent="Tidak ada tanda bahaya dari daftar ini"; v.className="risk-verdict safe";
+    note.textContent="Tetap cocokkan nama layanan dan PT-nya di tab Cek Nama sebelum meminjam."; }
+  else if(n<=2){ v.textContent="Waspada — "+n+" tanda bahaya"; v.className="risk-verdict warn";
+    note.textContent="Berhenti dulu. Cocokkan nama dan PT-nya di tab Cek Nama, dan tanyakan ke Kontak OJK 157 bila ragu."; }
+  else { v.textContent="Bahaya — jangan lanjut"; v.className="risk-verdict danger";
+    note.textContent=n+" tanda bahaya sekaligus adalah pola pinjaman ilegal. Jangan unduh, jangan beri data, dan laporkan lewat tab Lapor."; }
+}
+document.querySelectorAll("[data-flag]").forEach(function(b){ b.addEventListener("change",updateFlags); });
+$("flag-reset").addEventListener("click",function(){
+  document.querySelectorAll("[data-flag]").forEach(function(b){b.checked=false;});
+  updateFlags();
+});
+updateFlags();
+
+/* ===== Simulator ===== */
+function parseNum(s, max){
+  var n = parseFloat(String(s||"").replace(/\./g,"").replace(",",".").replace(/[^0-9.]/g,""));
+  if(!isFinite(n) || n<0) n = 0;
+  return Math.min(n, max);
+}
+function parseRate(s){
+  var n = parseFloat(String(s||"").trim().replace(",",".").replace(/[^0-9.]/g,""));
+  if(!isFinite(n) || n<0) n = 0;
+  return Math.min(n, 100);
+}
+var rp = new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0});
+function money(n){ return rp.format(Math.round(n)); }
+function pctID(n){ return n.toLocaleString("id-ID",{maximumFractionDigits:2})+"%"; }
+
+function simulate(){
+  var pokok = parseNum($("in-pokok").value, 1e12);
+  var tenor = Math.floor(parseNum($("in-tenor").value, 3650));
+  var late  = Math.floor(parseNum($("in-late").value, 3650));
+  var offeredPct = parseRate($("in-rate").value);
+
+  var capPct = tenor <= 180 ? 0.3 : 0.2;
+  var cap = capPct/100;
+  var maxInterest = pokok * cap * tenor;
+  var maxLate = pokok * cap * late;
+  var combinedRaw = maxInterest + maxLate;
+  var combined = Math.min(combinedRaw, pokok);       // plafon 100% pokok
+  var totalMax = pokok + combined;
+
+  var offeredCost = pokok * (offeredPct/100) * (tenor + late);
+  var offeredTotal = pokok + offeredCost;
+  var overRate = offeredPct > capPct;
+  var excess = Math.max(0, offeredCost - combined);
+
+  $("out-cap").textContent = pctID(capPct)+" / hari";
+  $("out-interest").textContent = money(maxInterest);
+  $("out-late").textContent = money(maxLate);
+  $("out-combined").textContent = money(combined);
+  $("out-total").textContent = money(totalMax);
+  $("out-offered").textContent = money(offeredTotal);
+  $("row-offered").className = "row" + (overRate || excess>0 ? " bad" : "");
+
+  var pctOfCeiling = pokok>0 ? (combined/pokok*100) : 0;
+  var fill = $("bar-fill");
+  fill.style.width = Math.min(100,pctOfCeiling)+"%";
+  fill.className = "bar-fill" + (combinedRaw > pokok && pokok>0 ? " over" : "");
+  $("bar-pct").textContent = pctID(pctOfCeiling)+" dari pokok";
+  $("bar-track").setAttribute("aria-label","Biaya sah "+pctID(pctOfCeiling)+" dari plafon 100 persen pokok");
+  $("bar-note").textContent = pokok<=0
+    ? "Isi pokok pinjaman untuk melihat plafonnya."
+    : (combinedRaw > pokok
+        ? "Tanpa plafon, bunga + denda maksimumnya "+money(combinedRaw)+". Aturan memotongnya di 100% pokok ("+money(pokok)+"), jadi total tagihan sah tidak bisa melewati "+money(totalMax)+"."
+        : "Plafonnya "+money(pokok)+" (100% pokok). Biaya sah pada skenario ini masih di bawah plafon.");
+
+  var alert = $("sim-alert");
+  if(pokok<=0 || tenor<=0){
+    alert.innerHTML = '<div class="alert good"><span class="big">Isi pokok dan tenor</span>Angka batas sah akan muncul di bawah.</div>';
+  } else if(overRate){
+    alert.innerHTML = '<div class="alert bad"><span class="big">✕ Melebihi batas OJK</span>Tarif tawaran '+pctID(offeredPct)+' per hari melewati batas sah '+pctID(capPct)+' per hari. Kelebihan biayanya sekitar <strong>'+money(excess)+'</strong> dibanding maksimum yang sah. Jangan terima tawaran ini.</div>';
+  } else if(excess>0){
+    alert.innerHTML = '<div class="alert bad"><span class="big">✕ Melebihi plafon 100%</span>Tarifnya di dalam batas harian, tapi total biayanya melewati plafon 100% pokok sebesar <strong>'+money(excess)+'</strong>. Tagihan sah maksimum tetap '+money(totalMax)+'.</div>';
+  } else {
+    alert.innerHTML = '<div class="alert good"><span class="big">✓ Di dalam batas OJK</span>Tarif tawaran '+pctID(offeredPct)+' per hari tidak melewati batas sah '+pctID(capPct)+' per hari. Tetap periksa nama dan PT-nya di tab Cek Nama — tarif wajar bukan bukti berizin.</div>';
+  }
+}
+["in-pokok","in-tenor","in-rate","in-late"].forEach(function(id){
+  $(id).addEventListener("input",simulate);
+});
+$("in-pokok").addEventListener("blur",function(){
+  var v = parseNum(this.value,1e12);
+  this.value = v ? v.toLocaleString("id-ID") : "0";
+});
+simulate();
+</script>
+</body>
+</html>
